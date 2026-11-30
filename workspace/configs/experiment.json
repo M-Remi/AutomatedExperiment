@@ -1,0 +1,7 @@
+{
+    "repository": "https://github.com/apache/commons-configuration.git",
+    "smell": "LP",
+    "seed": 100,
+    "step": 100,
+    "end": 500
+}
