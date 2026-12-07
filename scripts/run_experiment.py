@@ -2,6 +2,8 @@ import json
 import csv
 import subprocess
 import sys
+import re
+import subprocess
 
 from pathlib import Path
 
@@ -124,18 +126,86 @@ def inject_smell(
 
 def run_mi(project_path):
 
-    print("Running MI")
+    print("\nRunning MI...")
 
-    return "NOT_CONNECTED"
+    result = subprocess.run(
+        [
+            "java",
+            "-jar",
+            "/lab/tools/MITool.jar",
+            str(project_path)
+        ],
+        capture_output=True,
+        text=True
+    )
 
+    output = result.stdout
+
+    print(output)
+
+    match = re.search(
+        r"AVERAGE_MI=([0-9.]+)",
+        output
+    )
+
+    if match:
+
+        value = float(
+            match.group(1)
+        )
+
+        print(
+            f"MI extracted = {value}"
+        )
+
+        return value
+
+    return None
 
 def run_my_tool(project_path):
 
-    print(
-        "Running Custom Metric"
+    print("\nRunning Custom Metric...")
+
+    result = subprocess.run(
+        [
+            "java",
+            "-jar",
+            "/lab/tools/MaintainabilityTool.jar",
+            str(project_path)
+        ],
+        capture_output=True,
+        text=True
     )
 
-    return "NOT_CONNECTED"
+    output = result.stdout
+
+    print("\nTOOL OUTPUT:")
+    print(output)
+
+    match = re.search(
+        r"MAINTAINABILITY=([0-9.]+)",
+        output
+    )
+
+    if match:
+
+        value = float(
+            match.group(1)
+        )
+
+        print(
+            f"Maintainability extracted = {value}"
+        )
+
+        return value
+
+    print(
+        "Maintainability not found"
+    )
+
+    return None
+
+
 
 
 def run_sonar(project_path):
